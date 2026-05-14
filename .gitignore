@@ -1,0 +1,20 @@
+# Manuscript working drafts — kept locally, not published
+main/
+
+# OS / editor artifacts
+.DS_Store
+Thumbs.db
+*.swp
+*~
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+.venv/
+venv/
+.pytest_cache/
+*.egg-info/
+
+# Local-only notes
+_claude_memory.md
