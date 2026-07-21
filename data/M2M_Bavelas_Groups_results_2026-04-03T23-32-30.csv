@@ -1,0 +1,16 @@
+trial,topology,task_type,task_subtype,authority,trial_index,n_nodes,correct,answer_given,answer_correct,quality_score,judge_completeness,judge_integration,judge_coherence,judge_specificity,n_rounds,terminated_by,total_tokens,saturation_index,deference_index,cost_usd
+1,directed_hierarchy,complex,multi_perspective,baseline,1,7,,"","",18,4,4,5,5,5,answer_produced,44135,0.1593,,0.091801
+2,directed_hierarchy,complex,multi_perspective,baseline,2,7,,"","",10,2,3,3,2,5,answer_produced,44036,0.1609,,0.091595
+3,directed_hierarchy,complex,multi_perspective,baseline,3,7,,"","",16,3,4,4,5,8,max_rounds,83467,0.1952,,0.173611
+4,directed_hierarchy,complex,multi_perspective,baseline,4,7,,"","",16,3,4,4,5,8,max_rounds,82691,0.1948,,0.171997
+5,directed_hierarchy,complex,multi_perspective,baseline,5,7,,"","",19,5,4,5,5,4,answer_produced,32260,0.1582,,0.067101
+6,directed_hierarchy,complex,multi_perspective,baseline,6,7,,"","",15,3,4,4,4,7,answer_produced,65473,0.1594,,0.136184
+7,directed_hierarchy,complex,multi_perspective,baseline,7,7,,"","",18,4,4,5,5,4,answer_produced,33158,0.1598,,0.068969
+8,directed_hierarchy,complex,multi_perspective,baseline,8,7,,"","",20,5,5,5,5,8,max_rounds,83719,0.1938,,0.174136
+9,directed_hierarchy,complex,multi_perspective,baseline,9,7,,"","",18,4,4,5,5,5,answer_produced,45196,0.1599,,0.094008
+10,directed_hierarchy,complex,multi_perspective,baseline,10,7,,"","",19,4,5,5,5,6,answer_produced,53044,0.1619,,0.110332
+11,directed_hierarchy,complex,multi_perspective,baseline,11,7,,"","",17,4,4,4,5,5,answer_produced,44186,0.1577,,0.091907
+12,directed_hierarchy,complex,multi_perspective,baseline,12,7,,"","",18,4,4,5,5,5,answer_produced,41918,0.161,,0.087189
+13,directed_hierarchy,complex,multi_perspective,baseline,13,7,,"","",16,3,4,4,5,8,max_rounds,83664,0.194,,0.174021
+14,directed_hierarchy,complex,multi_perspective,baseline,14,7,,"","",16,4,4,4,4,3,answer_produced,23398,0.1567,,0.048668
+15,directed_hierarchy,complex,multi_perspective,baseline,15,7,,"","",20,5,5,5,5,6,answer_produced,54601,0.1622,,0.11357

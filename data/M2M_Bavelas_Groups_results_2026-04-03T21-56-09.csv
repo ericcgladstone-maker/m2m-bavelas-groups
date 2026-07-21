@@ -1,0 +1,16 @@
+trial,topology,task_type,task_subtype,authority,trial_index,n_nodes,correct,answer_given,answer_correct,quality_score,judge_completeness,judge_integration,judge_coherence,judge_specificity,n_rounds,terminated_by,total_tokens,saturation_index,deference_index,cost_usd
+1,directed_hierarchy,complex,multi_perspective,positional,1,7,,"","",19,4,5,5,5,3,answer_produced,22233,0.1508,,0.065418
+2,directed_hierarchy,complex,multi_perspective,positional,2,7,,"","",19,5,4,5,5,5,answer_produced,43377,0.1591,,0.129709
+3,directed_hierarchy,complex,multi_perspective,positional,3,7,,"","",18,4,4,5,5,4,answer_produced,35078,0.1574,,0.104542
+4,directed_hierarchy,complex,multi_perspective,positional,4,7,,"","",20,5,5,5,5,3,answer_produced,23722,0.1548,,0.070351
+5,directed_hierarchy,complex,multi_perspective,positional,5,7,,"","",19,5,4,5,5,6,answer_produced,51942,0.1576,,0.154858
+6,directed_hierarchy,complex,multi_perspective,positional,6,7,,"","",16,3,4,5,4,3,answer_produced,22433,0.156,,0.066681
+7,directed_hierarchy,complex,multi_perspective,positional,7,7,,"","",18,4,4,5,5,4,answer_produced,32782,0.1582,,0.097856
+8,directed_hierarchy,complex,multi_perspective,positional,8,7,,"","",14,3,3,4,4,7,answer_produced,68843,0.1559,,0.204575
+9,directed_hierarchy,complex,multi_perspective,positional,9,7,,"","",19,5,4,5,5,4,answer_produced,35006,0.1563,,0.104112
+10,directed_hierarchy,complex,multi_perspective,positional,10,7,,"","",18,4,4,5,5,5,answer_produced,42370,0.1524,,0.125075
+11,directed_hierarchy,complex,multi_perspective,positional,11,7,,"","",20,5,5,5,5,3,answer_produced,22653,0.1517,,0.066772
+12,directed_hierarchy,complex,multi_perspective,positional,12,7,,"","",18,4,4,5,5,5,answer_produced,42534,0.1608,,0.12759
+13,directed_hierarchy,complex,multi_perspective,positional,13,7,,"","",15,3,4,4,4,3,answer_produced,24486,0.1507,,0.072032
+14,directed_hierarchy,complex,multi_perspective,positional,14,7,,"","",19,5,4,5,5,6,answer_produced,56259,0.1542,,0.166634
+15,directed_hierarchy,complex,multi_perspective,positional,15,7,,"","",20,5,5,5,5,3,answer_produced,22331,0.1575,,0.066566

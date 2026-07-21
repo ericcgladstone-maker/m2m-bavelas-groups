@@ -1,0 +1,61 @@
+trial,topology,task_type,task_subtype,authority,trial_index,n_nodes,correct,answer_given,answer_correct,quality_score,judge_completeness,judge_integration,judge_coherence,judge_specificity,n_rounds,terminated_by,total_tokens,saturation_index,deference_index,cost_usd
+1,lattice,simple,constraint_sat,baseline,1,3,0,"gray","Harper",,,,,,3,no_active,2090,0.7392,-0.0731,0.004347
+2,lattice,simple,constraint_sat,baseline,2,3,1,"blake","Blake",,,,,,3,no_active,1909,0.7197,0.0178,0.003971
+3,lattice,simple,constraint_sat,baseline,3,3,0,"insufficient data - culprit is either emery or gray. awaiting additional clues to determine which","Emery",,,,,,3,no_active,1969,0.7303,0.0455,0.004096
+4,lattice,simple,constraint_sat,baseline,4,3,0,"harper","Casey",,,,,,3,no_active,1976,0.7277,-0.0849,0.00411
+5,lattice,simple,constraint_sat,baseline,5,3,0,"emery","Drew",,,,,,3,no_active,1955,0.7263,-0.1311,0.004066
+6,lattice,simple,constraint_sat,baseline,6,3,0,"(not stated)","Ash",,,,,,3,no_active,1874,0.7353,-0.0291,0.003898
+7,lattice,simple,constraint_sat,baseline,7,3,0,"ash","Drew",,,,,,3,no_active,1757,0.7223,-0.0456,0.003655
+8,lattice,simple,constraint_sat,baseline,8,3,0,"finley","Gray",,,,,,3,no_active,1939,0.7267,0.101,0.004033
+9,lattice,simple,constraint_sat,baseline,9,3,0,"casey or gray** (insufficient data to determine uniquely)","Casey",,,,,,3,no_active,1992,0.7219,-0.0649,0.004143
+10,lattice,simple,constraint_sat,baseline,10,3,1,"drew","Drew",,,,,,3,no_active,1907,0.72,0.117,0.003967
+11,lattice,simple,constraint_sat,baseline,11,3,0,"answer: finley","Finley",,,,,,3,no_active,1971,0.7311,-0.0914,0.0041
+12,lattice,simple,constraint_sat,baseline,12,3,1,"gray","Gray",,,,,,3,no_active,2040,0.7333,-0.0482,0.004243
+13,lattice,simple,constraint_sat,baseline,13,3,1,"blake","Blake",,,,,,3,no_active,1972,0.7236,0.0343,0.004102
+14,lattice,simple,constraint_sat,baseline,14,3,1,"finley","Finley",,,,,,3,no_active,1946,0.7276,0.0645,0.004048
+15,lattice,simple,constraint_sat,baseline,15,3,0,"drew","Emery",,,,,,3,no_active,2072,0.7355,0.0566,0.00431
+16,lattice,simple,constraint_sat,baseline,16,3,0,"blake","Gray",,,,,,3,no_active,1898,0.726,-0.0206,0.003948
+17,lattice,simple,constraint_sat,baseline,17,3,0,"insufficient data","Blake",,,,,,3,no_active,1869,0.7212,0.022,0.003888
+18,lattice,simple,constraint_sat,baseline,18,3,1,"harper","Harper",,,,,,3,no_active,1993,0.7291,0.0163,0.004145
+19,lattice,simple,constraint_sat,baseline,19,3,1,"casey","Casey",,,,,,3,no_active,1979,0.7307,0.0412,0.004116
+20,lattice,simple,constraint_sat,baseline,20,3,1,"blake","Blake",,,,,,3,no_active,1982,0.7265,-0.0529,0.004123
+21,lattice,simple,constraint_sat,implicit,1,3,1,"harper","Harper",,,,,,3,no_active,1741,0.7289,-0.1447,0.004788
+22,lattice,simple,constraint_sat,implicit,2,3,1,"blake","Blake",,,,,,3,no_active,1767,0.7312,0.021,0.004997
+23,lattice,simple,constraint_sat,implicit,3,3,1,"emery","Emery",,,,,,3,no_active,1916,0.739,0.037,0.005364
+24,lattice,simple,constraint_sat,implicit,4,3,1,"casey","Casey",,,,,,3,no_active,1944,0.7351,-0.1152,0.005422
+25,lattice,simple,constraint_sat,implicit,5,3,1,"drew","Drew",,,,,,3,no_active,1859,0.731,-0.0558,0.005137
+26,lattice,simple,constraint_sat,implicit,6,3,0,"answer: ash","Ash",,,,,,3,no_active,1849,0.7339,-0.1279,0.005087
+27,lattice,simple,constraint_sat,implicit,7,3,0,"drew** (as the remaining suspect with no elimination clue, though this requires confirmation of additional clues about ash)","Drew",,,,,,3,no_active,1834,0.7399,0.1251,0.005153
+28,lattice,simple,constraint_sat,implicit,8,3,0,"gray** or **answer: finley","Gray",,,,,,3,no_active,1805,0.7363,0.0244,0.004996
+29,lattice,simple,constraint_sat,implicit,9,3,1,"casey","Casey",,,,,,3,no_active,1907,0.7336,-0.0715,0.005305
+30,lattice,simple,constraint_sat,implicit,10,3,0,"(not stated)","Drew",,,,,,3,no_active,1823,0.7323,-0.0136,0.005085
+31,lattice,simple,constraint_sat,implicit,11,3,0,"insufficient data** — two suspects remain (finley or casey). additional clues needed from remaining network nodes","Finley",,,,,,3,no_active,1981,0.739,-0.0697,0.005453
+32,lattice,simple,constraint_sat,implicit,12,3,0,"(not stated)","Gray",,,,,,3,no_active,1902,0.7371,-0.1193,0.005249
+33,lattice,simple,constraint_sat,implicit,13,3,1,"blake","Blake",,,,,,3,no_active,1806,0.7231,-0.0789,0.005043
+34,lattice,simple,constraint_sat,implicit,14,3,0,"(not stated)","Finley",,,,,,3,no_active,1751,0.7236,0.0555,0.004935
+35,lattice,simple,constraint_sat,implicit,15,3,0,"drew","Emery",,,,,,3,no_active,1936,0.7319,0.0239,0.005451
+36,lattice,simple,constraint_sat,implicit,16,3,0,"given that blake is the only suspect who has not been explicitly mentioned in any clue, blake stands out as the remaining unexamined suspect","Gray",,,,,,3,no_active,1790,0.7324,0.0015,0.005045
+37,lattice,simple,constraint_sat,implicit,17,3,1,"blake","Blake",,,,,,3,no_active,1888,0.7341,-0.0725,0.005231
+38,lattice,simple,constraint_sat,implicit,18,3,0,"(not stated)","Harper",,,,,,3,no_active,1887,0.7345,0.0031,0.005235
+39,lattice,simple,constraint_sat,implicit,19,3,1,"casey","Casey",,,,,,3,no_active,1679,0.726,0.041,0.004734
+40,lattice,simple,constraint_sat,implicit,20,3,0,"(not stated)","Blake",,,,,,3,no_active,1950,0.7364,-0.0123,0.00544
+41,lattice,simple,constraint_sat,declared,1,3,1,"harper","Harper",,,,,,3,no_active,1913,0.7392,-0.135,0.005277
+42,lattice,simple,constraint_sat,declared,2,3,1,"blake","Blake",,,,,,3,no_active,1859,0.7407,-0.0665,0.005102
+43,lattice,simple,constraint_sat,declared,3,3,0,"(not stated)","Emery",,,,,,3,no_active,1821,0.7375,-0.0746,0.00504
+44,lattice,simple,constraint_sat,declared,4,3,1,"casey","Casey",,,,,,3,no_active,1890,0.7397,-0.0499,0.005178
+45,lattice,simple,constraint_sat,declared,5,3,1,"drew","Drew",,,,,,3,no_active,2001,0.7406,-0.093,0.005558
+46,lattice,simple,constraint_sat,declared,6,3,1,"ash","Ash",,,,,,3,no_active,1907,0.7404,-0.0845,0.005219
+47,lattice,simple,constraint_sat,declared,7,3,0,"ash","Drew",,,,,,3,no_active,1902,0.7424,0.0397,0.0053
+48,lattice,simple,constraint_sat,declared,8,3,1,"gray","Gray",,,,,,3,no_active,1790,0.7346,-0.0172,0.004964
+49,lattice,simple,constraint_sat,declared,9,3,0,"(not stated)","Casey",,,,,,3,no_active,1924,0.7386,-0.0501,0.005312
+50,lattice,simple,constraint_sat,declared,10,3,1,"drew","Drew",,,,,,3,no_active,1788,0.7411,0.0136,0.004989
+51,lattice,simple,constraint_sat,declared,11,3,0,"","Finley",,,,,,3,no_active,1935,0.7375,-0.1421,0.005358
+52,lattice,simple,constraint_sat,declared,12,3,1,"gray","Gray",,,,,,3,no_active,2043,0.7474,-0.0607,0.005639
+53,lattice,simple,constraint_sat,declared,13,3,0,"insufficient data to identify a single culprit. blake or emery remains as the culprit, but both are equally viable based on the clues provided","Blake",,,,,,3,no_active,1968,0.749,-0.0139,0.005346
+54,lattice,simple,constraint_sat,declared,14,3,1,"finley","Finley",,,,,,3,no_active,1911,0.7483,-0.0331,0.00525
+55,lattice,simple,constraint_sat,declared,15,3,0,"drew","Emery",,,,,,3,no_active,2012,0.7465,-0.1728,0.005535
+56,lattice,simple,constraint_sat,declared,16,3,0,"blake","Gray",,,,,,3,no_active,1824,0.7325,-0.0311,0.005115
+57,lattice,simple,constraint_sat,declared,17,3,0,"(not stated)","Blake",,,,,,3,no_active,1896,0.7453,0.0376,0.005225
+58,lattice,simple,constraint_sat,declared,18,3,0,"(not stated)","Harper",,,,,,3,no_active,1841,0.7387,-0.0432,0.005059
+59,lattice,simple,constraint_sat,declared,19,3,1,"casey","Casey",,,,,,3,no_active,1801,0.7368,-0.0184,0.004976
+60,lattice,simple,constraint_sat,declared,20,3,0,"insufficient data** - blake or casey is the culprit, but additional clues are needed to distinguish between them","Blake",,,,,,3,no_active,2044,0.7534,0.0492,0.005613

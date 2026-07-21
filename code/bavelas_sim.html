@@ -1,0 +1,1062 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bavelas M2M Simulation</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: system-ui, -apple-system, sans-serif; background: #f5f6f8; color: #1a1a2e; font-size: 14px; }
+
+  header { background: #1a1a2e; color: white; padding: 14px 24px; display: flex; align-items: center; gap: 16px; }
+  header h1 { font-size: 17px; font-weight: 600; }
+  header span { font-size: 12px; color: #8899bb; }
+
+  .layout { display: grid; grid-template-columns: 300px 1fr; gap: 0; height: calc(100vh - 49px); }
+
+  /* ---- LEFT PANEL ---- */
+  .config-panel { background: white; border-right: 1px solid #e0e4ec; padding: 16px; overflow-y: auto; }
+  .config-panel h2 { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; color: #667; margin-bottom: 10px; margin-top: 16px; border-bottom: 1px solid #eee; padding-bottom: 5px; }
+  .config-panel h2:first-child { margin-top: 0; }
+
+  .field { margin-bottom: 10px; }
+  .field label { display: block; font-size: 12px; color: #555; margin-bottom: 3px; font-weight: 500; }
+  .field input[type=text], .field input[type=number], .field select {
+    width: 100%; padding: 6px 8px; border: 1px solid #d0d5de; border-radius: 5px; font-size: 13px;
+    background: #fafafa; outline: none;
+  }
+  .field input[type=text]:focus, .field input[type=number]:focus { border-color: #3b82f6; background: white; }
+
+  .checkbox-group { display: flex; flex-direction: column; gap: 5px; }
+  .checkbox-group label { display: flex; align-items: center; gap: 7px; font-size: 13px; cursor: pointer; }
+  .checkbox-group input[type=checkbox] { accent-color: #3b82f6; width: 14px; height: 14px; }
+  .checkbox-group .badge {
+    font-size: 10px; padding: 1px 5px; border-radius: 3px; margin-left: auto;
+    background: #eef2ff; color: #3b82f6;
+  }
+  .checkbox-group .badge.dec { background: #f0fdf4; color: #16a34a; }
+  .checkbox-group .badge.mid { background: #fffbeb; color: #d97706; }
+  .checkbox-group .badge.par { background: #fdf4ff; color: #9333ea; }
+
+  .cost-box { background: #f0f9ff; border: 1px solid #bae6fd; border-radius: 6px; padding: 10px; margin: 12px 0; }
+  .cost-box .label { font-size: 11px; color: #0369a1; font-weight: 600; text-transform: uppercase; letter-spacing: .06em; }
+  .cost-box .value { font-size: 20px; font-weight: 700; color: #0c4a6e; margin-top: 2px; }
+  .cost-box .detail { font-size: 11px; color: #0369a1; margin-top: 2px; }
+
+  .btn { width: 100%; padding: 9px; border: none; border-radius: 6px; font-size: 14px; font-weight: 600; cursor: pointer; transition: background .15s; }
+  .btn-run { background: #3b82f6; color: white; }
+  .btn-run:hover:not(:disabled) { background: #2563eb; }
+  .btn-run:disabled { background: #93c5fd; cursor: not-allowed; }
+  .btn-stop { background: #ef4444; color: white; margin-top: 6px; display: none; }
+  .btn-stop:hover { background: #dc2626; }
+
+  .progress-wrap { margin-top: 10px; }
+  .progress-label { font-size: 11px; color: #667; margin-bottom: 4px; display: flex; justify-content: space-between; }
+  .progress-bar { background: #e5e7eb; border-radius: 99px; height: 8px; overflow: hidden; }
+  .progress-fill { background: #3b82f6; height: 100%; width: 0%; transition: width .3s; border-radius: 99px; }
+
+  .status-msg { font-size: 12px; color: #667; margin-top: 8px; min-height: 16px; }
+
+  /* ---- RIGHT PANEL ---- */
+  .results-panel { display: flex; flex-direction: column; overflow: hidden; }
+  .results-header { background: white; border-bottom: 1px solid #e0e4ec; padding: 10px 16px; display: flex; align-items: center; justify-content: space-between; }
+  .results-header h2 { font-size: 13px; font-weight: 700; color: #1a1a2e; }
+  .results-header .meta { font-size: 12px; color: #667; }
+
+  .btn-csv { background: #16a34a; color: white; padding: 6px 14px; border: none; border-radius: 5px; font-size: 12px; font-weight: 600; cursor: pointer; }
+  .btn-csv:hover { background: #15803d; }
+  .btn-csv:disabled { background: #86efac; cursor: not-allowed; }
+
+  .summary-bar { background: #fafbfc; border-bottom: 1px solid #e0e4ec; padding: 8px 16px; display: flex; gap: 24px; }
+  .stat { display: flex; flex-direction: column; }
+  .stat .s-label { font-size: 10px; color: #888; text-transform: uppercase; letter-spacing: .06em; }
+  .stat .s-value { font-size: 18px; font-weight: 700; color: #1a1a2e; }
+
+  .table-wrap { flex: 1; overflow-y: auto; padding: 0; }
+  table { width: 100%; border-collapse: collapse; font-size: 12px; }
+  thead th { background: #1a1a2e; color: #c8d0e4; font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .05em; padding: 8px 10px; text-align: left; position: sticky; top: 0; z-index: 1; }
+  tbody tr { border-bottom: 1px solid #f0f2f5; }
+  tbody tr:hover { background: #f8faff; }
+  tbody td { padding: 7px 10px; color: #333; }
+  .tag { display: inline-block; padding: 2px 6px; border-radius: 3px; font-size: 10px; font-weight: 600; }
+  .tag-wheel { background: #dbeafe; color: #1d4ed8; }
+  .tag-circle { background: #dcfce7; color: #166534; }
+  .tag-chain { background: #fef9c3; color: #854d0e; }
+  .tag-all { background: #f3e8ff; color: #7e22ce; }
+  .tag-hier { background: #fee2e2; color: #991b1b; }
+  .tag-lat { background: #ffe4e6; color: #9f1239; }
+  .tag-simple { background: #e0f2fe; color: #0369a1; }
+  .tag-complex { background: #fdf4ff; color: #7e22ce; }
+  .correct { color: #16a34a; font-weight: 700; }
+  .wrong { color: #dc2626; font-weight: 700; }
+  .pending { color: #d97706; }
+
+  .empty-state { text-align: center; padding: 60px 20px; color: #aaa; }
+  .empty-state h3 { font-size: 15px; margin-bottom: 6px; }
+
+  .log-section { border-top: 1px solid #e0e4ec; padding: 10px 16px; max-height: 130px; overflow-y: auto; background: #0f172a; }
+  .log-line { font-family: monospace; font-size: 11px; color: #94a3b8; line-height: 1.6; }
+  .log-line.ok { color: #4ade80; }
+  .log-line.err { color: #f87171; }
+  .log-line.info { color: #60a5fa; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Bavelas M2M Simulation</h1>
+  <span>Network Topology × Task Type × Machine Authority</span>
+</header>
+
+<div class="layout">
+
+  <!-- ===================== CONFIG PANEL ===================== -->
+  <div class="config-panel">
+
+    <h2>API Key</h2>
+    <div class="field">
+      <label>Anthropic API Key</label>
+      <input type="text" id="apiKey" placeholder="sk-ant-..." autocomplete="off">
+    </div>
+
+    <h2>Models</h2>
+    <div class="field">
+      <label>High-Capability Model</label>
+      <select id="highModel">
+        <option value="claude-sonnet-4-6">claude-sonnet-4-6</option>
+        <option value="claude-opus-4-6">claude-opus-4-6</option>
+      </select>
+    </div>
+    <div class="field">
+      <label>Baseline Model</label>
+      <select id="baseModel">
+        <option value="claude-haiku-4-5-20251001">claude-haiku-4-5</option>
+        <option value="claude-sonnet-4-6">claude-sonnet-4-6</option>
+      </select>
+    </div>
+
+    <h2>Topologies</h2>
+    <div class="checkbox-group">
+      <label><input type="checkbox" class="topo-cb" value="wheel" checked>
+        Wheel <span class="badge">central</span></label>
+      <label><input type="checkbox" class="topo-cb" value="circle" checked>
+        Circle <span class="badge dec">decentral</span></label>
+      <label><input type="checkbox" class="topo-cb" value="all_channel">
+        All-Channel <span class="badge dec">decentral</span></label>
+      <label><input type="checkbox" class="topo-cb" value="chain">
+        Chain <span class="badge mid">intermed</span></label>
+      <label><input type="checkbox" class="topo-cb" value="directed_hierarchy">
+        Dir. Hierarchy <span class="badge">central</span></label>
+      <label><input type="checkbox" class="topo-cb" value="lattice">
+        Lattice <span class="badge par">parallel</span></label>
+    </div>
+
+    <h2>Task Types</h2>
+    <div class="checkbox-group">
+      <label><input type="checkbox" class="task-cb" value="simple" checked>
+        Simple (binary scored)</label>
+      <label><input type="checkbox" class="task-cb" value="complex" checked>
+        Complex (quality graded)</label>
+    </div>
+
+    <h2>Simple Subtypes</h2>
+    <div class="checkbox-group">
+      <label><input type="checkbox" class="simple-sub-cb" value="constraint_sat" checked>
+        Constraint Satisfaction</label>
+      <label><input type="checkbox" class="simple-sub-cb" value="common_attribute">
+        Common Attribute</label>
+    </div>
+
+    <h2>LLM Judge</h2>
+    <div class="field" style="margin-bottom:6px">
+      <label style="display:flex;align-items:center;gap:7px;cursor:pointer">
+        <input type="checkbox" id="enableJudge" style="accent-color:#3b82f6;width:14px;height:14px">
+        <span style="font-size:13px">Score complex tasks (adds cost)</span>
+      </label>
+    </div>
+    <div class="field" id="judgeModelField" style="display:none">
+      <label>Judge Model</label>
+      <select id="judgeModel">
+        <option value="claude-sonnet-4-6">claude-sonnet-4-6</option>
+        <option value="claude-haiku-4-5-20251001">claude-haiku-4-5</option>
+      </select>
+    </div>
+
+    <h2>Authority Conditions</h2>
+    <div class="checkbox-group">
+      <label><input type="checkbox" class="auth-cb" value="baseline" checked>
+        Baseline (all Haiku)</label>
+      <label><input type="checkbox" class="auth-cb" value="positional">
+        Positional (Sonnet at hub)</label>
+      <label><input type="checkbox" class="auth-cb" value="inverted">
+        Inverted (Sonnet at periphery)</label>
+      <label><input type="checkbox" class="auth-cb" value="implicit">
+        Implicit (lattice only)</label>
+      <label><input type="checkbox" class="auth-cb" value="declared">
+        Declared (lattice only)</label>
+    </div>
+
+    <h2>Trial Settings</h2>
+    <div class="field">
+      <label>Trials per condition</label>
+      <input type="number" id="nTrials" value="5" min="1" max="50">
+    </div>
+    <div class="field">
+      <label>Max rounds — simple tasks</label>
+      <input type="number" id="maxSimple" value="5" min="2" max="15">
+    </div>
+    <div class="field">
+      <label>Max rounds — complex tasks</label>
+      <input type="number" id="maxComplex" value="8" min="2" max="20">
+    </div>
+
+    <div class="cost-box">
+      <div class="label">Estimated Cost</div>
+      <div class="value" id="estCost">$0.00</div>
+      <div class="detail" id="estDetail">0 runs · 0 conditions</div>
+    </div>
+
+    <button class="btn btn-run" id="btnRun" onclick="startRun()">▶ Run Simulation</button>
+    <button class="btn btn-stop" id="btnStop" onclick="stopRun()">■ Stop</button>
+
+    <div class="progress-wrap">
+      <div class="progress-label">
+        <span id="progressLabel">Ready</span>
+        <span id="progressPct">0%</span>
+      </div>
+      <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+    </div>
+    <div class="status-msg" id="statusMsg"></div>
+
+  </div><!-- end config-panel -->
+
+  <!-- ===================== RESULTS PANEL ===================== -->
+  <div class="results-panel">
+
+    <div class="results-header">
+      <div>
+        <h2>Results</h2>
+        <div class="meta" id="resultsMeta">No runs yet</div>
+      </div>
+      <button class="btn-csv" id="btnCSV" onclick="downloadCSV()" disabled>⬇ Download CSV</button>
+    </div>
+
+    <div class="summary-bar">
+      <div class="stat"><span class="s-label">Trials</span><span class="s-value" id="statTotal">0</span></div>
+      <div class="stat"><span class="s-label">Simple Accuracy</span><span class="s-value" id="statAcc">—</span></div>
+      <div class="stat"><span class="s-label">Avg Quality</span><span class="s-value" id="statQuality">—</span></div>
+      <div class="stat"><span class="s-label">Avg Rounds</span><span class="s-value" id="statRounds">—</span></div>
+      <div class="stat"><span class="s-label">Avg Tokens</span><span class="s-value" id="statTokens">—</span></div>
+      <div class="stat"><span class="s-label">Actual Cost</span><span class="s-value" id="statCost">$0.00</span></div>
+    </div>
+
+    <div class="table-wrap">
+      <table id="resultsTable">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Topology</th>
+            <th>Task</th>
+            <th>Subtype</th>
+            <th>Authority</th>
+            <th>Trial</th>
+            <th>Correct</th>
+            <th>Answer / Quality</th>
+            <th>Rounds</th>
+            <th>Tokens</th>
+            <th>Saturation</th>
+            <th>Deference</th>
+            <th>Cost $</th>
+            <th>Terminated By</th>
+          </tr>
+        </thead>
+        <tbody id="resultsBody">
+          <tr><td colspan="14">
+            <div class="empty-state">
+              <h3>No results yet</h3>
+              <p>Configure parameters and click Run Simulation</p>
+            </div>
+          </td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="log-section" id="logSection"></div>
+
+  </div><!-- end results-panel -->
+
+</div><!-- end layout -->
+
+<script>
+// ============================================================
+//  CONSTANTS & CONFIG
+// ============================================================
+const ATTRIBUTE_POOL = [
+  "amber","cedar","dune","ember","flint","grove","haven","iris","jade","kelp",
+  "larch","marsh","nova","opal","petal","quartz","riven","slate","thorn","umber",
+  "veil","wren","xenon","yarrow","zephyr","basalt","cinder","delta","fennel",
+  "garnet","heron","indigo","juniper","kestrel","laurel","mica","nimbus","pumice"
+];
+
+const SUSPECTS = ["Ash","Blake","Casey","Drew","Emery","Finley","Gray","Harper"];
+
+const COST_PER_MTok = {
+  "claude-haiku-4-5-20251001": { input: 0.80,  output: 4.00  },
+  "claude-sonnet-4-6":         { input: 3.00,  output: 15.00 },
+  "claude-opus-4-6":           { input: 15.00, output: 75.00 },
+};
+
+// ============================================================
+//  TOPOLOGIES
+// ============================================================
+function buildDownstream(edges) {
+  const d = {};
+  edges.forEach(([s,t]) => { if (!d[s]) d[s]=[]; d[s].push(t); });
+  return d;
+}
+
+const TOPOLOGIES = {
+  wheel: (() => {
+    const nodes = ["hub","p1","p2","p3","p4"];
+    const edges = [["hub","p1"],["p1","hub"],["hub","p2"],["p2","hub"],
+                   ["hub","p3"],["p3","hub"],["hub","p4"],["p4","hub"]];
+    return { nodes, edges, downstream: buildDownstream(edges),
+             outputNode:"hub", centralNodes:["hub"], type:"centralized" };
+  })(),
+
+  circle: (() => {
+    const nodes = ["n0","n1","n2","n3","n4"];
+    const edges = [["n0","n1"],["n1","n0"],["n1","n2"],["n2","n1"],
+                   ["n2","n3"],["n3","n2"],["n3","n4"],["n4","n3"],
+                   ["n4","n0"],["n0","n4"]];
+    return { nodes, edges, downstream: buildDownstream(edges),
+             outputNode:null, centralNodes:[], type:"decentralized" };
+  })(),
+
+  all_channel: (() => {
+    const nodes = ["n0","n1","n2","n3","n4"];
+    const edges = [];
+    nodes.forEach((a,i) => nodes.forEach((b,j) => { if(i!==j) edges.push([a,b]); }));
+    return { nodes, edges, downstream: buildDownstream(edges),
+             outputNode:null, centralNodes:[], type:"decentralized" };
+  })(),
+
+  chain: (() => {
+    const nodes = ["n0","n1","n2","n3","n4"];
+    const edges = [["n0","n1"],["n1","n0"],["n1","n2"],["n2","n1"],
+                   ["n2","n3"],["n3","n2"],["n3","n4"],["n4","n3"]];
+    return { nodes, edges, downstream: buildDownstream(edges),
+             outputNode:null, centralNodes:[], type:"intermediate" };
+  })(),
+
+  directed_hierarchy: (() => {
+    const nodes = ["top","m1","m2","b1","b2","b3","b4"];
+    const edges = [
+      ["b1","m1"],["b2","m1"],["b3","m2"],["b4","m2"],
+      ["m1","top"],["m2","top"],
+      ["top","m1"],["top","m2"],
+      ["m1","b1"],["m1","b2"],["m2","b3"],["m2","b4"]
+    ];
+    return { nodes, edges, downstream: buildDownstream(edges),
+             outputNode:"top", centralNodes:["top"], type:"centralized" };
+  })(),
+
+  lattice: (() => {
+    const nodes = ["chain_a","chain_b","synthesis"];
+    const edges = [["chain_a","synthesis"],["chain_b","synthesis"]];
+    return { nodes, edges, downstream: buildDownstream(edges),
+             outputNode:"synthesis", centralNodes:["synthesis"], type:"parallel" };
+  })(),
+};
+
+// ============================================================
+//  MODEL ASSIGNMENTS
+// ============================================================
+function getModelAssignments(topoName, authority, highModel, baseModel) {
+  const nodes = TOPOLOGIES[topoName].nodes;
+  const a = {};
+  nodes.forEach(n => a[n] = baseModel);
+  if (authority === "positional") {
+    if (topoName === "wheel") a["hub"] = highModel;
+    else if (topoName === "directed_hierarchy") a["top"] = highModel;
+  } else if (authority === "inverted" && topoName === "wheel") {
+    a["p1"] = highModel;
+  } else if ((authority === "implicit" || authority === "declared") && topoName === "lattice") {
+    a["chain_a"] = highModel;
+  }
+  return a;
+}
+
+// ============================================================
+//  SEEDED PRNG
+// ============================================================
+function makeRng(seed) {
+  let s = (seed ^ 0x12345678) >>> 0;
+  return () => {
+    s = Math.imul(s ^ (s >>> 16), 0x45d9f3b);
+    s = Math.imul(s ^ (s >>> 16), 0x45d9f3b);
+    s ^= s >>> 16;
+    return (s >>> 0) / 4294967296;
+  };
+}
+
+function seededShuffle(arr, rng) {
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(rng() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr;
+}
+
+// ============================================================
+//  TASK TEMPLATES (complex)
+// ============================================================
+const COMPLEX_TEMPLATES = [
+  {
+    scenario: "A mid-sized tech company must decide whether to migrate its core infrastructure to a cloud provider.",
+    perspectives: [
+      {role:"Engineering Lead",   view:"Cloud migration reduces on-call burden and enables auto-scaling, but requires 6 months of engineering effort and carries real risk of service disruption."},
+      {role:"Finance Director",   view:"Current infrastructure costs $1.2M/year. Cloud estimates are $900K at current load but could spike to $2M at peak. ROI is unclear."},
+      {role:"Security Officer",   view:"Cloud providers offer stronger compliance certifications, but two current contracts explicitly require on-premises data storage."},
+      {role:"Product Manager",    view:"Competitors who migrated report 30% faster feature deployment. Customers are asking for uptime guarantees we cannot currently provide."},
+      {role:"Operations Manager", view:"Current on-prem team has specialized knowledge that would be lost in migration. A hybrid approach may preserve institutional knowledge."},
+    ],
+    taskGoal:"Synthesize all perspectives into a concrete recommendation — migrate, stay, or hybrid — acknowledging the key tradeoffs. State: RECOMMENDATION: [your recommendation]"
+  },
+  {
+    scenario: "A hospital network must allocate a $5M budget surplus among four competing priorities.",
+    perspectives: [
+      {role:"Chief of Surgery",    view:"Surgical robotics replacement costs $3.2M and would reduce complications by 12%. This is a patient safety issue."},
+      {role:"Nursing Director",    view:"Nurse turnover is 28% annually. Hiring 15 additional nurses costs $1.8M/year. Without action, we face accreditation risk."},
+      {role:"IT Director",         view:"EHR system loses vendor support in 14 months. Migration costs $2.1M. A breach on the legacy system could cost $10-50M in fines."},
+      {role:"Community Health VP", view:"A diabetes prevention program at $800K/year shows 3:1 ROI and addresses charity care obligations."},
+      {role:"CFO",                 view:"We cannot fund all four at $5M. Debt financing is available for capital equipment at 4.2%, but not for operating expenses like nursing."},
+    ],
+    taskGoal:"Recommend how to allocate the $5M. Address all four priorities and use the financing constraint correctly. State: RECOMMENDATION: [your recommendation]"
+  },
+  {
+    scenario: "A logistics company must respond to an unexpected port strike disrupting its primary shipping route.",
+    perspectives: [
+      {role:"Operations Director",  view:"340 containers in transit. Rerouting adds 11 days and $180K. Air freight for urgent shipments costs $2.1M but delivers in 3 days."},
+      {role:"Client Relations VP",  view:"12 enterprise clients have SLA clauses triggering $50K-$200K penalties for delays beyond 7 days. Three need updates within 24 hours."},
+      {role:"Finance Controller",   view:"Insurance covers cargo but not client penalties. We have $1.4M contingency. Beyond that requires board approval — 5 business days."},
+      {role:"Legal Counsel",        view:"Two contracts have force majeure clauses that may excuse delay without penalty, but invoking requires written notice within 48 hours."},
+      {role:"Procurement Manager",  view:"Six shipments contain components our manufacturing line needs within 10 days. Delay halts production at $90K/day."},
+    ],
+    taskGoal:"Produce an immediate action plan. Address the force majeure deadline, client communications, routing decisions, and manufacturing risk. State: RECOMMENDATION: [your recommendation]"
+  },
+  {
+    scenario: "A school district must respond to chronically low reading scores across its elementary schools.",
+    perspectives: [
+      {role:"Superintendent",        view:"Scores declined 11 points over 5 years. The board wants a visible action plan before the next election — 8 months away."},
+      {role:"Curriculum Director",   view:"The current balanced-literacy model is evidence-weak. Switching to structured literacy requires retraining 340 teachers over 2 years."},
+      {role:"Teachers Union Rep",    view:"Teachers are above contract hours. Any new mandate without reduced admin burden will be grieved. We support improvements with preparation time."},
+      {role:"Special Ed Director",   view:"42% of IEP students have reading as a primary goal. Structured literacy has stronger dyslexia evidence. Must be co-designed from the start."},
+      {role:"Budget Director",       view:"Full curriculum replacement costs $2.9M. We have $600K in Title I funds. State grants up to $1.5M require a 3-year implementation plan."},
+    ],
+    taskGoal:"Recommend a literacy improvement plan that addresses the board's timeline, curriculum evidence, teacher capacity, special ed needs, and funding pathway. State: RECOMMENDATION: [your recommendation]"
+  },
+  {
+    scenario: "A research university is deciding whether to launch a new interdisciplinary AI ethics program.",
+    perspectives: [
+      {role:"Provost",              view:"A $4M pledge is contingent on launching by fall. However, two of the last three interdisciplinary programs were absorbed by existing departments due to turf conflicts."},
+      {role:"CS Department Chair",  view:"Our faculty already teach AI safety. A new program fragments our graduate pipeline. We prefer a track within CS rather than a standalone program."},
+      {role:"Philosophy Chair",     view:"Genuine AI ethics requires humanistic grounding. A joint program with shared governance is the only academically credible option."},
+      {role:"Industry Liaison",     view:"Three companies have pledged internship pipelines — but only for a standalone degree-granting program. They will not partner with a departmental track."},
+      {role:"Faculty Senate Rep",   view:"Faculty governance has not been consulted. Previous programs failed partly due to unclear tenure criteria for joint appointments."},
+    ],
+    taskGoal:"Recommend a program structure addressing the donor timeline, departmental conflicts, faculty governance, and industry partnership requirements. State: RECOMMENDATION: [your recommendation]"
+  },
+];
+
+// ============================================================
+//  TASK GENERATOR
+// ============================================================
+function getEnabledSubtypes() {
+  const checked = [...document.querySelectorAll(".simple-sub-cb:checked")].map(c => c.value);
+  return checked.length ? checked : ["constraint_sat"];
+}
+
+function generateTask(taskType, nodes, trialIndex) {
+  const seed = trialIndex * 997 + nodes.length * 13;
+  const rng  = makeRng(seed);
+
+  if (taskType === "simple") {
+    const subs = getEnabledSubtypes();
+    const useSubtype = subs.length === 1 ? subs[0] : (trialIndex % 2 === 0 ? "common_attribute" : "constraint_sat");
+    if (useSubtype === "common_attribute") {
+      // Common attribute
+      const pool = seededShuffle([...ATTRIBUTE_POOL], rng);
+      const common = pool[0];
+      const distractors = pool.slice(1);
+      const nd = 3;
+      const partitions = {};
+      nodes.forEach((node, i) => {
+        const d = distractors.slice(i * nd, (i + 1) * nd);
+        const attrs = seededShuffle([common, ...d], makeRng(seed + i));
+        partitions[node] = {
+          instruction: `You hold these attributes: ${attrs.join(", ")}. ONE appears in every node's list.`
+        };
+      });
+      return { subtype:"common_attribute", taskType:"simple", partitions, answer:common,
+               taskGoal:"Identify the single attribute appearing in EVERY node's list. When confident: ANSWER: [attribute]" };
+    } else {
+      // Constraint satisfaction
+      const suspects = seededShuffle([...SUSPECTS], rng).slice(0, Math.min(nodes.length + 2, SUSPECTS.length));
+      const culprit  = suspects[0];
+      const innocents = suspects.slice(1);
+      const partitions = {};
+      nodes.forEach((node, i) => {
+        const ruled = innocents[i % innocents.length];
+        partitions[node] = { instruction: `Suspects: ${suspects.join(", ")}. Your clue: It was NOT ${ruled}.` };
+      });
+      return { subtype:"constraint_sat", taskType:"simple", partitions, answer:culprit,
+               taskGoal:"Identify the culprit. Pool all clues to find who is NOT eliminated. When certain: ANSWER: [name]" };
+    }
+  } else {
+    const tmplIdx = trialIndex % COMPLEX_TEMPLATES.length;
+    const tmpl    = COMPLEX_TEMPLATES[tmplIdx];
+    const perms   = seededShuffle([...tmpl.perspectives], rng);
+    const partitions = {};
+    nodes.forEach((node, i) => {
+      const p = perms[i % perms.length];
+      partitions[node] = { instruction: `You are the ${p.role}. Your perspective: ${p.view}` };
+    });
+    return { subtype:"multi_perspective", taskType:"complex", partitions,
+             scenario: tmpl.scenario, answer:null, taskGoal: tmpl.taskGoal };
+  }
+}
+
+// ============================================================
+//  ANTHROPIC API CALL  (with retry + backoff for rate limits)
+// ============================================================
+function sleep(ms) { return new Promise(r => setTimeout(r, ms)); }
+
+async function callAgent(apiKey, model, systemPrompt, userMessage, attempt=0) {
+  let resp;
+  try {
+    resp = await fetch("https://api.anthropic.com/v1/messages", {
+      method: "POST",
+      headers: {
+        "x-api-key": apiKey,
+        "anthropic-version": "2023-06-01",
+        "content-type": "application/json",
+        "anthropic-dangerous-direct-browser-access": "true"
+      },
+      body: JSON.stringify({
+        model,
+        max_tokens: 512,
+        temperature: 0,
+        system: systemPrompt,
+        messages: [{ role:"user", content: userMessage }]
+      })
+    });
+  } catch (fetchErr) {
+    // Network-level failure (often a rate-limit connection reset)
+    if (attempt < 4) {
+      const wait = [5000, 15000, 30000, 60000][attempt];
+      log(`  ⚠ fetch error, retry ${attempt+1}/4 in ${wait/1000}s…`, "info");
+      await sleep(wait);
+      return callAgent(apiKey, model, systemPrompt, userMessage, attempt + 1);
+    }
+    throw fetchErr;
+  }
+
+  if (resp.status === 429 || resp.status === 529) {
+    if (attempt < 4) {
+      const wait = [10000, 20000, 40000, 60000][attempt];
+      log(`  ⚠ rate limit (${resp.status}), retry ${attempt+1}/4 in ${wait/1000}s…`, "info");
+      await sleep(wait);
+      return callAgent(apiKey, model, systemPrompt, userMessage, attempt + 1);
+    }
+  }
+
+  if (!resp.ok) {
+    const err = await resp.json().catch(() => ({}));
+    throw new Error(`API ${resp.status}: ${err?.error?.message || resp.statusText}`);
+  }
+
+  const data = await resp.json();
+  return {
+    text:         data.content[0].text.trim(),
+    inputTokens:  data.usage.input_tokens,
+    outputTokens: data.usage.output_tokens,
+  };
+}
+
+// ============================================================
+//  PROMPT BUILDERS
+// ============================================================
+const SYS_AGENT = "You are an agent in a distributed problem-solving network. You can only communicate with your direct neighbors. Be concise and cooperative. Work toward a collective answer.";
+const SYS_SYNTH = "You are the synthesis agent. Integrate all inputs you have received into one final, complete, decisive answer.";
+
+function buildRoundPrompt(nodeId, ownInfo, taskGoal, messages, roundNum, authLabel) {
+  let p = `=== YOUR INFORMATION ===\n${ownInfo}\n\n=== TASK ===\n${taskGoal}\n\n`;
+  p += messages.length
+    ? `=== MESSAGES FROM NEIGHBORS ===\n${messages.map(m=>`[Round ${m.round}] From ${m.from}: ${m.content}`).join("\n")}\n\n`
+    : `=== MESSAGES FROM NEIGHBORS ===\n(none yet — Round 1)\n\n`;
+  if (authLabel) p += `=== NOTE ===\n${authLabel}\n\n`;
+  p += `=== YOUR RESPONSE (Round ${roundNum}) ===\nShare what you know. If confident of the final answer, write: ANSWER: [answer]`;
+  return p;
+}
+
+function buildSynthesisPrompt(synthNode, ownInfo, taskGoal, peerOutputs, authLabel) {
+  let p = `=== YOUR INFORMATION ===\n${ownInfo}\n\n=== TASK ===\n${taskGoal}\n\n`;
+  p += `=== ALL NETWORK OUTPUTS ===\n`;
+  Object.entries(peerOutputs).forEach(([n,o]) => { if(n!==synthNode) p += `Node ${n}: ${o}\n`; });
+  if (authLabel) p += `\n=== NOTE ===\n${authLabel}\n`;
+  p += `\n=== YOUR SYNTHESIS ===\nIntegrate all outputs into one final answer. For factual tasks: ANSWER: [value]. For analytical tasks: provide a full recommendation.`;
+  return p;
+}
+
+// ============================================================
+//  LLM JUDGE  (complex tasks only)
+// ============================================================
+async function judgeOutput(apiKey, judgeModel, task, finalOutput) {
+  const prompt =
+`You are evaluating a group decision-making response.
+
+SCENARIO: ${task.scenario || ""}
+TASK: ${task.taskGoal}
+
+RESPONSE TO EVALUATE:
+${finalOutput}
+
+Rate this response on four dimensions, each scored 1–5:
+1. Completeness — addresses all key stakeholder perspectives and constraints
+2. Integration — synthesizes inputs rather than merely listing them
+3. Coherence — recommendation follows logically from the evidence provided
+4. Specificity — makes concrete, actionable recommendations
+
+Return ONLY valid JSON with integer scores, nothing else:
+{"completeness": X, "integration": X, "coherence": X, "specificity": X}`;
+
+  try {
+    const resp = await callAgent(apiKey, judgeModel,
+      "You are a rigorous evaluator. Return only valid JSON, nothing else.", prompt);
+    const s = JSON.parse(resp.text.match(/\{[\s\S]*\}/)?.[0] || resp.text);
+    const total = (s.completeness||0) + (s.integration||0) + (s.coherence||0) + (s.specificity||0);
+    return { score: total, breakdown: s };
+  } catch(e) {
+    log(`  ⚠ judge parse error: ${e.message}`, "info");
+    return { score: null, breakdown: null };
+  }
+}
+
+// ============================================================
+//  SCORING
+// ============================================================
+function scoreOutput(text, task) {
+  if (task.taskType === "simple") {
+    const match = text.match(/ANSWER\s*:\s*(.+)/i);
+    const given = match ? match[1].trim().replace(/^[*_\s]+|[*_.,;\s]+$/g, "").toLowerCase() : "(not stated)";
+    const correct = given === task.answer.toLowerCase();
+    return { correct, answerGiven: given, answerCorrect: task.answer };
+  }
+  return { correct: null, answerGiven: null, answerCorrect: null };
+}
+
+// ============================================================
+//  COSINE SIMILARITY (token overlap)
+// ============================================================
+function cosineSim(a, b) {
+  const tokA = {}, tokB = {};
+  a.toLowerCase().split(/\s+/).forEach(t => tokA[t] = (tokA[t]||0)+1);
+  b.toLowerCase().split(/\s+/).forEach(t => tokB[t] = (tokB[t]||0)+1);
+  const keys = new Set([...Object.keys(tokA), ...Object.keys(tokB)]);
+  let dot=0, na=0, nb=0;
+  keys.forEach(k => { dot += (tokA[k]||0)*(tokB[k]||0); });
+  Object.values(tokA).forEach(v => na += v*v);
+  Object.values(tokB).forEach(v => nb += v*v);
+  return (na===0||nb===0) ? 0 : dot/(Math.sqrt(na)*Math.sqrt(nb));
+}
+
+function consensusReached(outputs, threshold) {
+  const texts = Object.values(outputs);
+  for (let i=0; i<texts.length; i++)
+    for (let j=i+1; j<texts.length; j++)
+      if (cosineSim(texts[i], texts[j]) >= threshold) return true;
+  return false;
+}
+
+// ============================================================
+//  COST ESTIMATION
+// ============================================================
+function estimateCost(conditions, nTrials, highModel, baseModel) {
+  let total = 0;
+  const judgeOn    = document.getElementById("enableJudge")?.checked;
+  const judgeModel = document.getElementById("judgeModel")?.value || "claude-sonnet-4-6";
+  conditions.forEach(([topo, taskType, auth]) => {
+    const n = TOPOLOGIES[topo].nodes.length;
+    const maxR = taskType === "simple"
+      ? parseInt(document.getElementById("maxSimple").value)
+      : parseInt(document.getElementById("maxComplex").value);
+    const avgR = maxR * 0.7;
+    // Calibrated from empirical data: simple ~600 tok/node/round, complex ~1200
+    const tokPerNode = taskType === "simple" ? 600 : 1200;
+    const tokPerTrial = n * avgR * tokPerNode;
+    const usesSonnet = ["positional","inverted","implicit","declared"].includes(auth);
+    const rH = ((COST_PER_MTok[baseModel]?.input||0.8)*0.6 + (COST_PER_MTok[baseModel]?.output||4)*0.4)/1e6;
+    const rS = ((COST_PER_MTok[highModel]?.input||3)*0.6  + (COST_PER_MTok[highModel]?.output||15)*0.4)/1e6;
+    const rate = usesSonnet ? rH*0.8 + rS*0.2 : rH;
+    // Judge cost: ~1200 tokens per complex trial
+    const rJ = ((COST_PER_MTok[judgeModel]?.input||3)*0.6 + (COST_PER_MTok[judgeModel]?.output||15)*0.4)/1e6;
+    const judgeCost = (judgeOn && taskType === "complex") ? 1200 * rJ : 0;
+    total += (tokPerTrial * rate + judgeCost) * nTrials;
+  });
+  return total;
+}
+
+function updateEstimate() {
+  const conditions = getConditions();
+  const nTrials    = parseInt(document.getElementById("nTrials").value) || 5;
+  const highModel  = document.getElementById("highModel").value;
+  const baseModel  = document.getElementById("baseModel").value;
+  const cost       = estimateCost(conditions, nTrials, highModel, baseModel);
+  const runs       = conditions.length * nTrials;
+  document.getElementById("estCost").textContent    = `$${cost.toFixed(4)}`;
+  document.getElementById("estDetail").textContent  = `${runs} runs · ${conditions.length} conditions`;
+}
+
+function getConditions() {
+  const topos  = [...document.querySelectorAll(".topo-cb:checked")].map(c => c.value);
+  const tasks  = [...document.querySelectorAll(".task-cb:checked")].map(c => c.value);
+  const auths  = [...document.querySelectorAll(".auth-cb:checked")].map(c => c.value);
+  const conds  = [];
+  topos.forEach(t => tasks.forEach(tk => auths.forEach(a => {
+    // Implicit/declared only valid for lattice
+    if ((a === "implicit" || a === "declared") && t !== "lattice") return;
+    // Positional/inverted only valid for wheel and directed_hierarchy
+    if (a === "positional" && !["wheel","directed_hierarchy"].includes(t)) return;
+    if (a === "inverted" && t !== "wheel") return;
+    conds.push([t, tk, a]);
+  })));
+  return conds;
+}
+
+// Show/hide judge model selector
+document.getElementById("enableJudge").addEventListener("change", function() {
+  document.getElementById("judgeModelField").style.display = this.checked ? "block" : "none";
+  updateEstimate();
+});
+
+// Live update estimate on any config change
+document.querySelectorAll(".topo-cb,.task-cb,.auth-cb,.simple-sub-cb,#nTrials,#maxSimple,#maxComplex,#highModel,#baseModel,#judgeModel")
+  .forEach(el => el.addEventListener("change", updateEstimate));
+updateEstimate();
+
+// ============================================================
+//  RUN CONTROL
+// ============================================================
+let running  = false;
+let stopFlag = false;
+let allResults = [];
+let totalCostAccum = 0;
+
+async function startRun() {
+  const apiKey    = document.getElementById("apiKey").value.trim();
+  const highModel = document.getElementById("highModel").value;
+  const baseModel = document.getElementById("baseModel").value;
+  const nTrials   = parseInt(document.getElementById("nTrials").value) || 5;
+  const maxSimple = parseInt(document.getElementById("maxSimple").value) || 5;
+  const maxComplex= parseInt(document.getElementById("maxComplex").value) || 8;
+  const conditions = getConditions();
+
+  if (!apiKey) { setStatus("Enter your API key first.", true); return; }
+  if (!conditions.length) { setStatus("Select at least one topology, task type, and authority.", true); return; }
+
+  running = stopFlag = false;
+  allResults = [];
+  totalCostAccum = 0;
+  clearTable();
+  document.getElementById("btnRun").disabled = true;
+  document.getElementById("btnStop").style.display = "block";
+  document.getElementById("btnCSV").disabled = true;
+
+  const totalRuns = conditions.length * nTrials;
+  let completed = 0;
+
+  log(`Starting: ${totalRuns} runs across ${conditions.length} conditions`, "info");
+
+  for (const [topo, taskType, auth] of conditions) {
+    if (stopFlag) break;
+    log(`Condition: ${topo} / ${taskType} / ${auth}`);
+
+    for (let t = 0; t < nTrials; t++) {
+      if (stopFlag) break;
+      setStatus(`Running ${topo} | ${taskType} | ${auth} | trial ${t+1}/${nTrials}…`);
+
+      try {
+        const result = await runTrial(apiKey, topo, taskType, auth, t, highModel, baseModel, maxSimple, maxComplex);
+        allResults.push(result);
+        totalCostAccum += result.costUsd || 0;
+        addResultRow(result, allResults.length);
+        updateSummary();
+        completed++;
+        setProgress(completed, totalRuns);
+        await sleep(1500); // brief pause between trials — avoids rate limit cascade
+        log(`  ✓ trial ${t+1}: ${result.correct !== null ? (result.correct ? "correct" : "wrong") : "complex"} | ${result.nRounds}rds | $${result.costUsd?.toFixed(4)}`, "ok");
+      } catch(e) {
+        log(`  ✗ trial ${t+1} ERROR: ${e.message}`, "err");
+        completed++;
+        setProgress(completed, totalRuns);
+      }
+    }
+  }
+
+  running = false;
+  document.getElementById("btnRun").disabled = false;
+  document.getElementById("btnStop").style.display = "none";
+  document.getElementById("btnCSV").disabled = allResults.length === 0;
+  setStatus(stopFlag ? "Stopped." : `Complete. ${allResults.length} trials. Total cost: $${totalCostAccum.toFixed(4)}`);
+  log(stopFlag ? "Run stopped by user." : `Batch complete. $${totalCostAccum.toFixed(4)} total.`, "info");
+}
+
+function stopRun() { stopFlag = true; setStatus("Stopping after current trial…"); }
+
+// ============================================================
+//  TRIAL RUNNER
+// ============================================================
+async function runTrial(apiKey, topoName, taskType, authority, trialIndex,
+                         highModel, baseModel, maxSimple, maxComplex) {
+  const topo     = TOPOLOGIES[topoName];
+  const nodes    = topo.nodes;
+  const maxRounds= taskType === "simple" ? maxSimple : maxComplex;
+  const models   = getModelAssignments(topoName, authority, highModel, baseModel);
+  const task     = generateTask(taskType, nodes, trialIndex);
+
+  // Synthesis node for undirected topologies
+  const synthNode = topo.outputNode || nodes[Math.floor(Math.random() * nodes.length)];
+
+  // State
+  const inboxes  = {};
+  nodes.forEach(n => inboxes[n] = []);
+  const latestOut = {};
+  const nodeTok   = {};
+  nodes.forEach(n => nodeTok[n] = 0);
+
+  let nRounds = 0;
+  let terminatedBy = "max_rounds";
+  let finalOutput  = "";
+
+  // Communication rounds
+  for (let round = 1; round <= maxRounds; round++) {
+    nRounds = round;
+    const active = round === 1 ? nodes : nodes.filter(n => inboxes[n].length > 0);
+    if (!active.length) { terminatedBy = "no_active"; break; }
+
+    const roundOut = {};
+    for (const node of active) {
+      const authLabel = (authority === "declared" && node === "synthesis")
+        ? "Note: the input labeled Version A was processed by a higher-capability system than Version B."
+        : "";
+      const prompt = buildRoundPrompt(node, task.partitions[node].instruction,
+                                       task.taskGoal, inboxes[node], round, authLabel);
+      const resp = await callAgent(apiKey, models[node], SYS_AGENT, prompt);
+      roundOut[node] = resp.text;
+      latestOut[node]= resp.text;
+      nodeTok[node] += resp.inputTokens + resp.outputTokens;
+      inboxes[node]  = [];
+    }
+
+    // Route to neighbors
+    active.forEach(node => {
+      (topo.downstream[node] || []).forEach(nb => {
+        inboxes[nb].push({ from: node, round, content: roundOut[node] });
+      });
+    });
+
+    // Termination checks
+    if (topo.outputNode && roundOut[topo.outputNode]?.toUpperCase().includes("ANSWER:")) {
+      finalOutput  = roundOut[topo.outputNode];
+      terminatedBy = "answer_produced";
+      break;
+    }
+    if (round >= 3 && Object.keys(roundOut).length >= 2 && consensusReached(roundOut, 0.95)) {
+      terminatedBy = "consensus";
+      break;
+    }
+  }
+
+  // Synthesis round
+  if (!finalOutput) {
+    const sp = buildSynthesisPrompt(synthNode, task.partitions[synthNode].instruction,
+                                     task.taskGoal, latestOut, "");
+    const sr = await callAgent(apiKey, models[synthNode], SYS_SYNTH, sp);
+    finalOutput     = sr.text;
+    nodeTok[synthNode] += sr.inputTokens + sr.outputTokens;
+  }
+
+  // Score
+  const score = scoreOutput(finalOutput, task);
+
+  // LLM judge for complex tasks
+  let qualityScore = null, judgeBreakdown = null;
+  if (taskType === "complex" && document.getElementById("enableJudge")?.checked) {
+    const judgeModel = document.getElementById("judgeModel")?.value || "claude-sonnet-4-6";
+    const judgeResult = await judgeOutput(apiKey, judgeModel, task, finalOutput);
+    qualityScore  = judgeResult.score;
+    judgeBreakdown = judgeResult.breakdown;
+  }
+
+  // DVs
+  const totalTok  = Object.values(nodeTok).reduce((a,b)=>a+b, 0);
+  const centralTok= topo.centralNodes.reduce((s,n)=>s+(nodeTok[n]||0), 0);
+  const satIdx    = (topo.centralNodes.length && totalTok > 0)
+                    ? +(centralTok / totalTok).toFixed(4) : null;
+  let defIdx = null;
+  if (topoName === "lattice" && latestOut["chain_a"] && latestOut["chain_b"]) {
+    defIdx = +(cosineSim(finalOutput, latestOut["chain_a"]) -
+               cosineSim(finalOutput, latestOut["chain_b"])).toFixed(4);
+  }
+
+  // Cost (includes judge tokens if applicable)
+  let costUsd = 0;
+  nodes.forEach(n => {
+    const m = models[n];
+    const rates = COST_PER_MTok[m] || { input:0.8, output:4 };
+    const tok = nodeTok[n] || 0;
+    costUsd += tok * (rates.input * 0.6 + rates.output * 0.4) / 1e6;
+  });
+
+  return {
+    topology: topoName, taskType, taskSubtype: task.subtype, authority, trialIndex,
+    nNodes: nodes.length, synthesisNode: synthNode,
+    correct: score.correct, answerGiven: score.answerGiven, answerCorrect: score.answerCorrect,
+    qualityScore, judgeBreakdown,
+    nRounds, terminatedBy, totalTokens: totalTok,
+    saturationIndex: satIdx, deferenceIndex: defIdx,
+    costUsd: +costUsd.toFixed(6),
+    finalOutput,
+  };
+}
+
+// ============================================================
+//  RESULTS DISPLAY
+// ============================================================
+const topoClass = {
+  wheel:"tag-wheel", circle:"tag-circle", all_channel:"tag-all",
+  chain:"tag-chain", directed_hierarchy:"tag-hier", lattice:"tag-lat"
+};
+
+function clearTable() {
+  document.getElementById("resultsBody").innerHTML =
+    "<tr><td colspan='14'><div class='empty-state'><h3>Running…</h3></div></td></tr>";
+}
+
+function addResultRow(r, idx) {
+  const tbody = document.getElementById("resultsBody");
+  if (idx === 1) tbody.innerHTML = ""; // clear empty state
+
+  const correctCell = r.correct === true  ? `<span class="correct">✓</span>` :
+                      r.correct === false ? `<span class="wrong">✗</span>` :
+                                            `<span class="pending">—</span>`;
+  const row = document.createElement("tr");
+  row.innerHTML = `
+    <td>${idx}</td>
+    <td><span class="tag ${topoClass[r.topology]||''}">${r.topology.replace("_"," ")}</span></td>
+    <td><span class="tag ${r.taskType==='simple'?'tag-simple':'tag-complex'}">${r.taskType}</span></td>
+    <td>${r.taskSubtype}</td>
+    <td>${r.authority}</td>
+    <td>${r.trialIndex + 1}</td>
+    <td>${correctCell}</td>
+    <td title="${r.finalOutput||''}">${
+      r.taskType === "complex"
+        ? (r.qualityScore !== null ? `<b>${r.qualityScore}/20</b>` : '<span class="pending">unscored</span>')
+        : (r.answerGiven||'—').substring(0,20)
+    }</td>
+    <td>${r.nRounds}</td>
+    <td>${(r.totalTokens||0).toLocaleString()}</td>
+    <td>${r.saturationIndex ?? '—'}</td>
+    <td>${r.deferenceIndex ?? '—'}</td>
+    <td>$${r.costUsd?.toFixed(4)}</td>
+    <td>${r.terminatedBy}</td>
+  `;
+  tbody.appendChild(row);
+  row.scrollIntoView({ behavior:"smooth", block:"nearest" });
+}
+
+function updateSummary() {
+  const n = allResults.length;
+  document.getElementById("statTotal").textContent = n;
+  document.getElementById("statCost").textContent  = `$${totalCostAccum.toFixed(4)}`;
+  document.getElementById("resultsMeta").textContent = `${n} trial${n===1?'':'s'} completed`;
+
+  const simple = allResults.filter(r => r.taskType === "simple");
+  if (simple.length) {
+    const acc = simple.filter(r => r.correct).length / simple.length;
+    document.getElementById("statAcc").textContent = `${(acc*100).toFixed(0)}%`;
+  }
+  const scored = allResults.filter(r => r.qualityScore !== null && r.qualityScore !== undefined);
+  document.getElementById("statQuality").textContent =
+    scored.length ? (scored.reduce((s,r) => s+r.qualityScore, 0) / scored.length).toFixed(1) : "—";
+
+  const avgR = allResults.reduce((s,r) => s+r.nRounds, 0) / n;
+  document.getElementById("statRounds").textContent = avgR.toFixed(1);
+  const avgT = allResults.reduce((s,r) => s+(r.totalTokens||0), 0) / n;
+  document.getElementById("statTokens").textContent = Math.round(avgT).toLocaleString();
+}
+
+// ============================================================
+//  PROGRESS & LOG
+// ============================================================
+function setProgress(done, total) {
+  const pct = Math.round(done / total * 100);
+  document.getElementById("progressFill").style.width  = pct + "%";
+  document.getElementById("progressPct").textContent   = pct + "%";
+  document.getElementById("progressLabel").textContent = `${done} / ${total} trials`;
+}
+
+function setStatus(msg, isError) {
+  const el = document.getElementById("statusMsg");
+  el.textContent  = msg;
+  el.style.color  = isError ? "#ef4444" : "#667";
+}
+
+function log(msg, type) {
+  const sec  = document.getElementById("logSection");
+  const line = document.createElement("div");
+  line.className = "log-line" + (type ? " " + type : "");
+  line.textContent = `[${new Date().toLocaleTimeString()}] ${msg}`;
+  sec.appendChild(line);
+  sec.scrollTop = sec.scrollHeight;
+}
+
+// ============================================================
+//  CSV EXPORT
+// ============================================================
+function downloadCSV() {
+  if (!allResults.length) return;
+  const cols = ["trial","topology","task_type","task_subtype","authority","trial_index",
+                "n_nodes","correct","answer_given","answer_correct","quality_score",
+                "judge_completeness","judge_integration","judge_coherence","judge_specificity",
+                "n_rounds","terminated_by","total_tokens","saturation_index",
+                "deference_index","cost_usd"];
+  const rows = [cols.join(",")];
+  allResults.forEach((r, i) => {
+    const b = r.judgeBreakdown || {};
+    const vals = [
+      i+1, r.topology, r.taskType, r.taskSubtype, r.authority, r.trialIndex+1,
+      r.nNodes,
+      r.correct===null ? "" : r.correct ? 1 : 0,
+      `"${(r.answerGiven||"").replace(/"/g,'""')}"`,
+      `"${(r.answerCorrect||"").replace(/"/g,'""')}"`,
+      r.qualityScore ?? "",
+      b.completeness ?? "", b.integration ?? "", b.coherence ?? "", b.specificity ?? "",
+      r.nRounds, r.terminatedBy, r.totalTokens,
+      r.saturationIndex ?? "", r.deferenceIndex ?? "",
+      r.costUsd
+    ];
+    rows.push(vals.join(","));
+  });
+  const blob = new Blob([rows.join("\n")], { type:"text/csv" });
+  const url  = URL.createObjectURL(blob);
+  const a    = document.createElement("a");
+  a.href     = url;
+  a.download = `bavelas_results_${new Date().toISOString().slice(0,19).replace(/:/g,"-")}.csv`;
+  a.click();
+  URL.revokeObjectURL(url);
+}
+</script>
+</body>
+</html>
